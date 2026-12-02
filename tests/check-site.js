@@ -134,6 +134,16 @@ else if (!ids.includes(inboxHref.slice(1))) fail(`header inbox link ${inboxHref}
 else if (subscribeAt === -1) fail('header inbox link is not directly next to the Subscribe button (Subscribe not found)');
 else if (/<a\b/i.test(between) || /<\/(?:div|nav|ul|li|header)>/i.test(between)) fail('header inbox link is not directly next to the Subscribe button');
 
+// 16. section-head "see more" links jump to their own section, not to the top of the page
+const secHeadLinks = [...html.matchAll(/<div class=["']sec-head["']>[\s\S]*?<a\b[^>]*href=["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi)]
+  .map((m) => ({ href: m[1], label: m[2].replace(/<[^>]*>/g, '').trim() }));
+for (const [label, target] of [['All stories', '#latest'], ['Full table', '#table'], ['More', '#transfers']]) {
+  const link = secHeadLinks.find((l) => l.label.replace(/\s*→$/, '') === label);
+  if (!link) fail(`section "${label} →" link not found`);
+  else if (link.href !== target) fail(`section "${label} →" link should point to ${target}, got "${link.href}"`);
+  else if (!ids.includes(target.slice(1))) fail(`section "${label} →" link ${target} has no matching id`);
+}
+
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  - ${errors.join('\n  - ')}`);
   process.exit(1);
