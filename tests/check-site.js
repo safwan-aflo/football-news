@@ -144,6 +144,18 @@ for (const [label, target] of [['All stories', '#latest'], ['Full table', '#tabl
   else if (!ids.includes(target.slice(1))) fail(`section "${label} →" link ${target} has no matching id`);
 }
 
+// 17. <head> declares a site icon (favicon) with a relative href to an existing file
+const head = (html.match(/<head[\s>][\s\S]*?<\/head>/i) || [''])[0];
+const iconLink = (head.match(/<link\b[^>]*>/gi) || []).find((tag) => {
+  const rel = (tag.match(/\srel=["']([^"']*)["']/i) || [])[1] || '';
+  return rel.toLowerCase().split(/\s+/).includes('icon');
+});
+const iconHref = iconLink && ((iconLink.match(/\shref=["']([^"']*)["']/i) || [])[1] || '').trim();
+if (!iconLink) fail('<head> has no <link rel="icon"> (browsers fall back to a missing /favicon.ico)');
+else if (!iconHref) fail('<head> icon link has no href');
+else if (/^(?:[a-z][\w+.-]*:|\/)/i.test(iconHref)) fail(`<head> icon link href should be a relative path (works under a sub-path), got "${iconHref}"`);
+else if (!fs.existsSync(path.join(root, decodeURIComponent(iconHref.split(/[?#]/)[0]).replace(/^\.\//, '')))) fail(`<head> icon link points to a missing file: ${iconHref}`);
+
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  - ${errors.join('\n  - ')}`);
   process.exit(1);
