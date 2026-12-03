@@ -104,7 +104,8 @@ else if (newsletterIdx === -1 || contactIdx < newsletterIdx) fail(`header nav "C
 else if (!/^#./.test(navLinks[contactIdx].href)) fail(`header nav "Contact" link should point to an in-page section, got "${navLinks[contactIdx].href}"`);
 else if (!ids.includes(navLinks[contactIdx].href.slice(1))) fail(`header nav "Contact" link ${navLinks[contactIdx].href} has no matching id`);
 
-// 14. header Subscribe button is yellow, matching the hero "Read the report" button (.btn, var(--gold))
+// 14. header Subscribe button is red (var(--accent)), matching the ticker bar just above the header;
+//     the plain .btn buttons (e.g. "Read the report") stay yellow
 const css = (html.match(/<style>([\s\S]*?)<\/style>/i) || [])[1] || '';
 const rootVars = Object.fromEntries([...((css.match(/:root\s*\{([^}]*)\}/) || [])[1] || '').matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)].map((m) => [m[1], m[2].trim()]));
 const ruleBg = (selector) => {
@@ -114,12 +115,12 @@ const ruleBg = (selector) => {
   return ((v ? rootVars[v[1]] : raw) || '').trim().toLowerCase();
 };
 const btnBg = ruleBg('.btn');
+const tickerBg = ruleBg('.ticker');
 const bellBg = ruleBg('.btn-bell') || btnBg;
-const readReport = html.match(/<a\b[^>]*class=["']([^"']*)["'][^>]*>\s*Read the report\s*<\/a>/i);
 if (!subscribe || !/class=["'][^"']*\bbtn-bell\b/i.test(subscribe[0])) fail('header Subscribe button has no btn-bell class');
-else if (!readReport || readReport[1].trim() !== 'btn') fail('"Read the report" button (plain .btn) not found');
 else if (btnBg !== '#ffd23f') fail(`.btn background is "${btnBg}", expected yellow (#ffd23f)`);
-else if (bellBg !== btnBg) fail(`header Subscribe button background is "${bellBg}", expected yellow like "Read the report" (${btnBg})`);
+else if (tickerBg !== '#e94b3c') fail(`.ticker background is "${tickerBg}", expected red (#e94b3c)`);
+else if (bellBg !== tickerBg) fail(`header Subscribe button background is "${bellBg}", expected red like the ticker bar (${tickerBg})`);
 
 // 15. header has an accessible inbox icon link right next to the Subscribe button
 const inboxMatch = header && header[0].match(/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<svg\b[^>]*class=["'][^"']*\binbox\b(?:(?!<\/a>)[\s\S])*<\/a>/i);
