@@ -156,6 +156,24 @@ else if (!iconHref) fail('<head> icon link has no href');
 else if (/^(?:[a-z][\w+.-]*:|\/)/i.test(iconHref)) fail(`<head> icon link href should be a relative path (works under a sub-path), got "${iconHref}"`);
 else if (!fs.existsSync(path.join(root, decodeURIComponent(iconHref.split(/[?#]/)[0]).replace(/^\.\//, '')))) fail(`<head> icon link points to a missing file: ${iconHref}`);
 
+// 18. footer has one 'Back to top ↑' link pointing at an id on <body> (or the first element inside it)
+const footerBlock = (html.match(/<footer\b[\s\S]*?<\/footer>/i) || [])[0];
+const toTopLinks = footerBlock
+  ? [...footerBlock.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].filter((m) => /^Back to top\s*↑$/.test(m[2].replace(/<[^>]*>/g, '').trim()))
+  : [];
+const toTopHref = toTopLinks.length === 1 ? ((toTopLinks[0][1].match(/\shref=["']([^"']*)["']/i) || [])[1] || '').trim() : '';
+const toTopId = /^#./.test(toTopHref) ? toTopHref.slice(1) : '';
+const bodyOpenMatch = html.match(/<body\b[^>]*>/i);
+const bodyOpen = bodyOpenMatch ? bodyOpenMatch[0] : '';
+const firstInBody = bodyOpenMatch ? (html.slice(bodyOpenMatch.index + bodyOpen.length).match(/<[a-z][^>]*>/i) || [''])[0] : '';
+const tagHasId = (tag, id) => ((tag.match(/\sid=["']([^"']*)["']/i) || [])[1] || '') === id;
+if (!footerBlock) fail('page has no <footer>');
+else if (toTopLinks.length === 0) fail('footer has no "Back to top ↑" link');
+else if (toTopLinks.length > 1) fail(`footer has ${toTopLinks.length} "Back to top ↑" links, expected exactly one`);
+else if (!toTopId) fail(`footer "Back to top ↑" link should point to an in-page id at the top of the page, got "${toTopHref}"`);
+else if (!ids.includes(toTopId)) fail(`footer "Back to top ↑" link ${toTopHref} has no matching id`);
+else if (!tagHasId(bodyOpen, toTopId) && !tagHasId(firstInBody, toTopId)) fail(`footer "Back to top ↑" link ${toTopHref} does not target the top of the page (id must be on <body> or its first element)`);
+
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  - ${errors.join('\n  - ')}`);
   process.exit(1);

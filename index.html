@@ -122,9 +122,12 @@
   @media (prefers-color-scheme: dark){footer{background:#05070b}}
   footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   footer .logo{color:#fff;font-size:1.4rem}
+  footer .to-top{font-weight:700}
+  footer .to-top:hover{color:var(--gold)}
+  footer .to-top:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
-<body>
+<body id="top">
 
 <div class="ticker" aria-label="Latest scores">
   <div class="ticker-track">
@@ -262,6 +265,7 @@
   <div class="wrap">
     <span class="logo">Touch<i style="color:var(--gold);font-style:normal">line</i></span>
     <span>© 2026 Touchline</span>
+    <a class="to-top" href="#top">Back to top ↑</a>
   </div>
 </footer>
 
